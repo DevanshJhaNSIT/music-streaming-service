@@ -12,8 +12,8 @@ const fallbackSongs = [
     plays: 761420,
     audioUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3",
     coverUrl: "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=700&q=80",
-    artist: { name: "Nova Vale" },
-    album: { title: "City Lights" }
+    artist: "Nova Vale",
+    album: "City Lights"
   },
   {
     _id: "local-2",
@@ -24,8 +24,8 @@ const fallbackSongs = [
     plays: 515280,
     audioUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3",
     coverUrl: "https://images.unsplash.com/photo-1494232410401-ad00d5433cfa?auto=format&fit=crop&w=700&q=80",
-    artist: { name: "Milo Harbor" },
-    album: { title: "Blue Windows" }
+    artist: "Milo Harbor",
+    album: "Blue Windows"
   },
   {
     _id: "local-3",
@@ -36,8 +36,8 @@ const fallbackSongs = [
     plays: 905019,
     audioUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3",
     coverUrl: "https://images.unsplash.com/photo-1571330735066-03aaa9429d89?auto=format&fit=crop&w=700&q=80",
-    artist: { name: "Pulse Theory" },
-    album: { title: "Kinetic" }
+    artist: "Pulse Theory",
+    album: "Kinetic"
   }
 ];
 
@@ -120,7 +120,7 @@ function App() {
     } catch (error) {
       const filtered = fallbackSongs.filter((song) => {
         const matchesGenre = activeGenre === "All" || song.genre === activeGenre;
-        const text = `${song.title} ${song.artist.name} ${song.genre} ${song.mood}`.toLowerCase();
+        const text = `${song.title} ${song.artist} ${song.album} ${song.genre} ${song.mood}`.toLowerCase();
         return matchesGenre && text.includes(query.toLowerCase());
       });
       setSongs(filtered.length ? filtered : fallbackSongs);
@@ -318,8 +318,8 @@ function App() {
               {songs.map((song, index) => (
                 <button className={`track-row ${currentSong?._id === song._id ? "selected" : ""}`} key={song._id} onClick={() => togglePlay(song)}>
                   <span className="track-index">{currentSong?._id === song._id && isPlaying ? <Pause size={17} /> : index + 1}</span>
-                  <img src={song.coverUrl} alt={song.album?.title || song.title} />
-                  <span className="track-main"><strong>{song.title}</strong><small>{song.artist?.name} · {song.album?.title}</small></span>
+                  <img src={song.coverUrl} alt={song.album || song.title} />
+                  <span className="track-main"><strong>{song.title}</strong><small>{song.artist} · {song.album}</small></span>
                   <span className="chip">{song.mood}</span>
                   <span>{formatTime(song.duration)}</span>
                   <span>{song.plays?.toLocaleString()} plays</span>
@@ -341,8 +341,8 @@ function App() {
               <span>Liked songs</span>
             </div>
             <div className="mini-list">
-              {(library.recentlyPlayed || []).slice(0, 4).map((item) => (
-                <span key={`${item.song?._id}-${item.playedAt}`}>{item.song?.title}</span>
+              {(library.recentlyPlayed || []).slice(0, 4).map((song, index) => (
+                <span key={`${song._id}-${index}`}>{song.title}</span>
               ))}
               {!library.recentlyPlayed?.length && <span>Play a track to start history</span>}
             </div>
@@ -355,11 +355,11 @@ function App() {
             <ListMusic size={18} />
           </div>
           <div className="cards">
-            {(albums.length ? albums : fallbackSongs.map((song) => ({ _id: song._id, title: song.album.title, coverUrl: song.coverUrl, artist: song.artist, genre: song.genre }))).map((album) => (
-              <article className="album-card" key={album._id}>
+            {(albums.length ? albums : fallbackSongs.map((song) => ({ title: song.album, coverUrl: song.coverUrl, artist: song.artist, genre: song.genre }))).map((album) => (
+              <article className="album-card" key={album.title}>
                 <img src={album.coverUrl} alt={album.title} />
                 <strong>{album.title}</strong>
-                <span>{album.artist?.name} · {album.genre}</span>
+                <span>{album.artist} · {album.genre}</span>
               </article>
             ))}
           </div>
@@ -369,7 +369,7 @@ function App() {
       <footer className="player">
         <div className="now-playing">
           <img src={currentSong?.coverUrl} alt={currentSong?.title} />
-          <span><strong>{currentSong?.title}</strong><small>{currentSong?.artist?.name}</small></span>
+          <span><strong>{currentSong?.title}</strong><small>{currentSong?.artist}</small></span>
         </div>
         <div className="player-center">
           <div className="controls">

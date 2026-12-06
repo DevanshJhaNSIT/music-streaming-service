@@ -15,7 +15,7 @@ The project is designed to run locally without installing MongoDB by using an em
 - Liked songs library
 - Recently played history
 - Playlist creation support
-- Demo seed data with artists, albums, songs, and a demo user
+- Demo seed data with songs, a playlist, and a demo user
 - Express REST API
 - MongoDB models with Mongoose
 - In-memory MongoDB for no-install local development
@@ -35,7 +35,7 @@ The project is designed to run locally without installing MongoDB by using an em
 ## Project Structure
 
 ```text
-MusicStreamingService/
+music-streaming-service/
 ├── client/
 │   ├── src/
 │   │   ├── App.jsx
@@ -125,6 +125,21 @@ Email: demo@streamify.dev
 Password: password123
 ```
 
+## Database Design
+
+Three collections, kept simple on purpose:
+
+| Collection | Holds | Links to other data |
+|---|---|---|
+| `songs` | title, artist, album, genre, mood, duration, audioUrl, coverUrl, plays, isFeatured | none: artist and album are plain text fields |
+| `users` | name, email (unique), bcrypt password, avatarUrl | `likedSongs[]` and `recentlyPlayed[]` (max 20) hold song ids |
+| `playlists` | name, description, isPublic | `owner` is a user id, `songs[]` holds song ids |
+
+- Small data that is always shown with a song (artist and album names) is stored inside the song document.
+- Songs are shared by many users and playlists, so users and playlists store song ids. Mongoose `populate()` swaps the ids for full song documents when the data is read.
+- Albums are not a collection: `GET /api/albums` builds them by grouping songs by album name with `$group`.
+- Likes, playlist edits and play counts use single atomic updates (`$addToSet`, `$pull`, `$inc`, `$push` with `$slice`).
+
 ## Available Scripts
 
 Run these from the project root:
@@ -151,7 +166,7 @@ Starts only the React frontend.
 npm run seed
 ```
 
-Seeds the database with demo artists, albums, songs, playlists, and a demo user.
+Seeds a real MongoDB database (not `memory`) with demo songs, a playlist, and a demo user. **Deletes existing data first.**
 
 ```bash
 npm run install:all
@@ -182,7 +197,7 @@ PATCH /api/songs/:id/like
 
 ```text
 GET /api/albums
-GET /api/albums/:id
+GET /api/albums/:title
 ```
 
 ### Playlists
